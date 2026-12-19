@@ -26,6 +26,7 @@ require __DIR__ . "/partials/header.php";
         <?php endif; ?>
 
         <form action="addCoach.php" method="post">
+            <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(csrfToken()); ?>">
             <label for="coachID">Coach ID</label>
             <input type="text" id="coachID" name="coachID" required>
 

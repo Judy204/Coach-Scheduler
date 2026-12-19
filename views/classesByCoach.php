@@ -1,9 +1,10 @@
 <?php
 require_once __DIR__ . "/../controller/initSession.php";
 
-if (isset($_GET['unassign']) && isset($_GET['coachID'])) {
-    $cont->unassignCoachFromClass($_GET['unassign']);
-    header("Location: classesByCoach.php?coachID=" . urlencode($_GET['coachID']));
+if (isset($_POST['submitUnassign']) && isset($_POST['classID'], $_POST['coachID'])
+    && is_string($_POST['classID']) && is_string($_POST['coachID'])) {
+    $cont->unassignCoachFromClass($_POST['classID']);
+    header("Location: classesByCoach.php?coachID=" . urlencode($_POST['coachID']), true, 303);
     exit;
 }
 
@@ -21,7 +22,7 @@ require __DIR__ . "/partials/header.php";
         <?php if (empty($coaches)): ?>
             <p>No coaches exist yet. <a class="action-link" href="addCoach.php">Add one first.</a></p>
         <?php else: ?>
-            <form action="classesByCoach.php" method="post">
+            <form action="classesByCoach.php" method="get">
                 <label for="coachID">Select Coach</label>
                 <select id="coachID" name="coachID">
                     <?php foreach ($coaches as $coach): ?>
@@ -51,11 +52,12 @@ require __DIR__ . "/partials/header.php";
                             <td><?php echo htmlspecialchars($class->classDay); ?></td>
                             <td><?php echo htmlspecialchars($class->classTime); ?></td>
                             <td>
-                                <a class="action-link"
-                                   href="classesByCoach.php?unassign=<?php echo urlencode($class->classID); ?>&coachID=<?php echo urlencode($selectedCoach->coachID); ?>"
-                                   onclick="return confirm('Remove this class from the coach?');">
-                                    Unassign
-                                </a>
+                                <form action="classesByCoach.php" method="post">
+                                    <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(csrfToken()); ?>">
+                                    <input type="hidden" name="classID" value="<?php echo htmlspecialchars($class->classID); ?>">
+                                    <input type="hidden" name="coachID" value="<?php echo htmlspecialchars($selectedCoach->coachID); ?>">
+                                    <button type="submit" name="submitUnassign">Unassign</button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>
