@@ -4,19 +4,33 @@
  * Every function returns plain data (arrays / domain objects), never HTML.
  */
 
-function dbConnect() {
-    $host = "localhost";
-    $db   = "coach_scheduler";
-    $user = "root";
-    $pass = "";
+function databaseFailure($error) {
+    error_log('Coach Scheduler database error: ' . $error->getMessage());
+    http_response_code(500);
+    exit('A database error occurred.');
+}
 
+function dbConnect() {
+    $user = getenv('COACH_DB_USER');
+    $pass = getenv('COACH_DB_PASSWORD');
+    if (!is_string($user) || trim($user) === '' || strtolower(trim($user)) === 'root'
+        || !is_string($pass) || $pass === '') {
+        http_response_code(500);
+        exit('Database configuration is required.');
+    }
+    $host = getenv('COACH_DB_HOST') ?: 'localhost';
+    $port = getenv('COACH_DB_PORT') ?: '3308';
+    if (!preg_match('/^[0-9]+$/D', $port) || !preg_match('/^[a-zA-Z0-9_.:-]+$/D', $host)) {
+        http_response_code(500);
+        exit('Database configuration is invalid.');
+    }
     try {
-        $pdo = new PDO("mysql:host=$host;port=3308;dbname=$db;charset=utf8mb4", $user, $pass);
-    
+        $pdo = new PDO("mysql:host=$host;port=$port;dbname=coach_scheduler;charset=utf8mb4", $user, $pass);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
         return $pdo;
     } catch (PDOException $e) {
-        die("Database connection failed: " . $e->getMessage());
+        databaseFailure($e);
     }
 }
 
@@ -34,7 +48,7 @@ function addCoach($post) {
         $stm->bindParam(":coachEmail", $post['coachEmail']);
         $stm->execute();
     } catch (PDOException $e) {
-        die("Could not add coach: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
 }
@@ -48,7 +62,7 @@ function getAllCoaches() {
             $result[] = new Coach($row['coachID'], $row['coachName'], $row['coachPhone'], $row['coachEmail']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch coaches: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $result;
@@ -66,7 +80,7 @@ function getCoachById($coachID) {
             $coach = new Coach($row['coachID'], $row['coachName'], $row['coachPhone'], $row['coachEmail']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch coach: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $coach;
@@ -86,7 +100,7 @@ function addClass($post) {
         $stm->bindParam(":classTime", $post['classTime']);
         $stm->execute();
     } catch (PDOException $e) {
-        die("Could not add class: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
 }
@@ -100,7 +114,7 @@ function getAllClasses() {
             $result[] = new Classe($row['classID'], $row['className'], $row['classDay'], $row['classTime'], $row['coachID']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch classes: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $result;
@@ -118,7 +132,7 @@ function getClassById($classID) {
             $class = new Classe($row['classID'], $row['className'], $row['classDay'], $row['classTime'], $row['coachID']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch class: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $class;
@@ -131,7 +145,7 @@ function deleteClass($classID) {
         $stm->bindParam(":classID", $classID);
         $stm->execute();
     } catch (PDOException $e) {
-        die("Could not delete class: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
 }
@@ -145,7 +159,7 @@ function getUnassignedClasses() {
             $result[] = new Classe($row['classID'], $row['className'], $row['classDay'], $row['classTime'], $row['coachID']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch unassigned classes: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $result;
@@ -161,7 +175,7 @@ function assignCoachToClass($coachID, $classID) {
         $stm->bindParam(":classID", $classID);
         $stm->execute();
     } catch (PDOException $e) {
-        die("Could not assign coach: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
 }
@@ -173,7 +187,7 @@ function unassignCoachFromClass($classID) {
         $stm->bindParam(":classID", $classID);
         $stm->execute();
     } catch (PDOException $e) {
-        die("Could not unassign coach: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
 }
@@ -189,7 +203,7 @@ function getClassesByCoach($coachID) {
             $result[] = new Classe($row['classID'], $row['className'], $row['classDay'], $row['classTime'], $row['coachID']);
         }
     } catch (PDOException $e) {
-        die("Could not fetch coach's classes: " . $e->getMessage());
+        databaseFailure($e);
     }
     $pdo = null;
     return $result;

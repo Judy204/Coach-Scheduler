@@ -49,6 +49,7 @@ require __DIR__ . "/partials/header.php";
                 <p>Current coach: <strong><?php echo htmlspecialchars($currentCoach->coachName ?? "Unknown"); ?></strong></p>
 
                 <form action="modifyCoach.php" method="post">
+                    <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(csrfToken()); ?>">
                     <input type="hidden" name="classID" value="<?php echo htmlspecialchars($selectedClass->classID); ?>">
                     <label for="newCoachID">New Coach</label>
                     <select id="newCoachID" name="newCoachID">

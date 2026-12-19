@@ -28,6 +28,7 @@ require __DIR__ . "/partials/header.php";
             <p>No classes to delete.</p>
         <?php else: ?>
             <form action="deleteClass.php" method="post">
+                <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(csrfToken()); ?>">
                 <label for="classID">Select Class</label>
                 <select id="classID" name="classID">
                     <?php foreach ($classes as $class): ?>

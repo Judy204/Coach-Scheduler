@@ -46,16 +46,21 @@ coach-scheduler/
 
 ## Getting started
 
-1. Create the database:
+Requirements include PHP 7.4+ with PDO MySQL and MySQL.
+
+1. Create the database with an administrative account.
    ```bash
    mysql -u root -p < schema.sql
    ```
-2. Update the credentials in `model/model.php` (`dbConnect()`) if your local MySQL user/password differ from `root` / *(empty)*.
-3. Serve the `views/` folder (or the whole project with `views/` as the entry point) with PHP's built-in server:
+2. Create a dedicated MySQL application account with SELECT, INSERT, UPDATE and DELETE privileges on `coach_scheduler.*`. Do not use the root account. Set `COACH_DB_USER` and `COACH_DB_PASSWORD` in the web server environment. Optional `COACH_DB_HOST` and `COACH_DB_PORT` default to `localhost` and `3308`.
+3. Generate a password hash using PHP's `password_hash` with `PASSWORD_DEFAULT`, and set the resulting hash as `COACH_ADMIN_PASSWORD_HASH` in the web server environment. Keep the password and configuration out of source control.
+4. From the repository root, start the local development server.
    ```bash
-   php -S localhost:8000 -t coach-scheduler/views
+   php -S localhost:8000 -t views
    ```
-4. Open `http://localhost:8000/index.php`.
+5. Open `http://localhost:8000/login.php` and sign in with the administrator password.
+
+For deployment, use HTTPS and configure the web server to rate-limit sign-in attempts. Ensure the PHP process receives the environment variables through protected server configuration. The application refuses to connect without a non-root database account and password.
 
 ## Why this project
 
@@ -66,7 +71,6 @@ This started as a coursework exercise on the mini-MVC pattern and was rebuilt in
 
 ## Possible next steps
 
-- Add authentication (admin login) before allowing add/delete actions
 - Add class search/filter by day or coach
 - Add unit tests for the model layer
 - Migrate the front end to a lightweight component framework

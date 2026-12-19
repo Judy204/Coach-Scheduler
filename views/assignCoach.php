@@ -30,6 +30,7 @@ require __DIR__ . "/partials/header.php";
             <p>No coaches exist yet. <a class="action-link" href="addCoach.php">Add one first.</a></p>
         <?php else: ?>
             <form action="assignCoach.php" method="post">
+                <input type="hidden" name="csrf" value="<?php echo htmlspecialchars(csrfToken()); ?>">
                 <label for="classID">Select Class</label>
                 <select id="classID" name="classID">
                     <?php foreach ($unassignedClasses as $class): ?>
