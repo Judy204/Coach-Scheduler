@@ -64,7 +64,7 @@ For deployment, use HTTPS and configure the web server to rate-limit sign-in att
 
 ## Why this project
 
-This started as a coursework exercise on the mini-MVC pattern and was rebuilt into a standalone project to demonstrate:
+This started as a university project on the mini-MVC pattern and and then I rebuilt it into a standalone project to demonstrate:
 - Clean separation between presentation, business logic, and data access
 - Safe database access with prepared statements throughout
 - Practical relational modeling (a nullable foreign key models the "a class may or may not have a coach" relationship, replacing an in-memory array-of-arrays approach)
